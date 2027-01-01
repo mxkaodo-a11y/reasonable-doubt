@@ -1,0 +1,2 @@
+{ "name": "Reasonable Doubt", "short_name": "Doubt", "description": "A courtroom mystery. Every case is closed the day it is opened.", "start_url": "./", "scope": "./", "id": "reasonable-doubt", "display": "fullscreen", "background_color": "#0d0c0d", "theme_color": "#0d0c0d",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }
