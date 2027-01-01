@@ -44,10 +44,10 @@ const Morning = {
     G.bonus = Level().checks; G.checks = checksToday() + (Bond.test('mizuki+') ? 1 : 0);
     if (m.calendar) { Sound.hush(.5); await Evening.days(m.calendar.from, m.calendar.days, m.calendar.label); }
     if (m.prologue && m.prologue.steps && !G.name && !c.register) { w.innerHTML = ''; Scenery.set('office'); await Stage.black(false); await this.sign(); }
-    if (m.prologue) await this[m.prologue.kind](m.prologue.words, m.prologue.steps);
+    Talk.long = true; if (m.prologue) await this[m.prologue.kind](m.prologue.words, m.prologue.steps);
     await Stage.black(true); w.innerHTML = ''; Scenery.set('office'); Sound.play('rain');
     Talk.onspeak = (who, face) => Evening.person(who, face);
-    await Stage.black(false); await Talk.run(m.before);
+    await Stage.black(false); await Talk.run(m.before); Talk.long = Talk.leap = false;
     if (c.register || !G.name) await this.sign();
     await Talk.run(Week.greeting());
     await Talk.run(m.after);
@@ -65,7 +65,7 @@ const Morning = {
   async yesterday(words, steps) {
     const w = $('#world'); Talk.onspeak = (who, face) => Evening.person(who, face);
     for (const s of steps) {
-      if (s.scene) { await Stage.black(true); w.innerHTML = ''; Scenery.set(s.scene); Sound.play('rain'); await Stage.black(false); }
+      if (s.scene && !Talk.leap) { await Stage.black(true); w.innerHTML = ''; Scenery.set(s.scene); Sound.play('rain'); await Stage.black(false); }
       if (s.talk) await Talk.run(s.talk);
       if (s.choose) await Talk.decide(s.choose);
       if (s.days) { Sound.hush(.5); await Evening.days(s.days.from, s.days.days, s.days.label); }
@@ -108,6 +108,7 @@ async function play(from) {
   }
 }
 function start(saved) {
+  if (window.__missing) return;                         // a part of the game didn't arrive. index.html says so, and has a button
   if (saved && saved.g && ORDER[saved.g.scene]) G = Object.assign(fresh(), saved.g);
   if (window.__jump) Object.assign(G, window.__jump);
   Settings.load(); Read.load(); Book.load(); Stage.fit(); addEventListener('resize', () => Stage.fit()); $('#gear').onclick = () => Settings.open(); $('#said').onclick = () => Log.open(); $('#skip').onclick = () => Talk.hurry();
@@ -119,7 +120,7 @@ function start(saved) {
   CASES.forEach(c => { [...c.recon.cards, ...c.recon.wrong].forEach(x => need(x.who, x.face)); const deep = l => { if (l) { need(l.who, l.face); deep(l.adds); } }; c.debate.lines.forEach(deep); (c.debate.scrum?.rounds || []).forEach(r => { need('hinata', r.face); need(r.by.who, r.by.face); }); c.witnesses.forEach(w => (w.finale?.lines || []).forEach(l => need(w.finale.who || w.id, l[1]))); });
   window.__keep = [...want].map(f => { const i = new Image(); i.src = pic(`cast/${f}.webp`); return i; });
 
-  play(G.scene);
+  $('#opening')?.remove(); window.__open = true; play(G.scene);
 }
 const boot = () => window.Online ? Online.boot(start) : start();
 (document.fonts ? Promise.race([Promise.all(['20px Dela', '20px Courier', '20px Pixel', '20px Reenie'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(boot, boot);

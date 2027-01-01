@@ -30,7 +30,18 @@
   <button id="mute" title="Sound on" aria-label="Mute the sound" aria-pressed="false"></button>
   <div id="curtain" class="on"></div>
 </main>
+<div id="opening" role="status"><b>Opening the file</b><span>One moment.</span><button hidden onclick="location.reload()">Try again</button></div>
 <noscript>This game needs JavaScript.</noscript>
+<script>
+/* before anything else: a screen that is never simply black, and the few things that an older phone doesn't know yet */
+Object.hasOwn = Object.hasOwn || function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+[Array, String].forEach(function (T) { if (!T.prototype.at) Object.defineProperty(T.prototype, 'at', { configurable: true, value: function (i) { return this[i < 0 ? this.length + i : i]; } }); });
+(function () {
+  var box = document.getElementById('opening'), say = function (t) { if (window.__open) return; box.children[1].textContent = t; box.children[2].hidden = false; };
+  addEventListener('error', function (e) { if (!window.__open && (e.message || (e.target && e.target.tagName === 'SCRIPT'))) window.__missing = true, say('Something didn\'t arrive. Check your internet, and try again. If it still doesn\'t work, update your browser.'); }, true);
+  setTimeout(function () { say('This takes longer than it should. You can wait, or try again.'); }, 12000);
+})();
+</script>
 <script src="js/story.js"></script>
 <script src="js/case1.js"></script>
 <script src="js/case2.js"></script>

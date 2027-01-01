@@ -41,7 +41,7 @@ const Stage = {
     const s = $('#stage');
     s.style.width = this.W + 'px'; s.style.height = this.H + 'px';
     s.style.transform = `translate(-50%,-50%) scale(${this.scale})`;
-    s.classList.toggle('tall', this.tall);
+    s.classList.toggle('tall', this.tall); s.style.setProperty('--up', Math.max(1, Math.min(1.5, .84 / this.scale)));      // what has to be read or hit on a small screen grows by this much
     Scenery.size();
     this.onfit && this.onfit();
   },
@@ -73,13 +73,15 @@ const Stage = {
 /* ---------- talk ---------- */
 const Talk = {
   onspeak: null, skip: null, open: false, fast: false,
+  /* leap: somebody doesn't want to hear this. It ends with the conversation, or, while `long` is set, with the whole scene */
+  leap: false, long: false, deep: 0,
   async say(who, text, face) {
     /* going fast ends at the first line that is new */
-    const box = $('#talk'), c = CAST[who], old = Read.mark(who, text); if (!old) this.fast = false;
+    if (this.leap) return; const box = $('#talk'), c = CAST[who], old = Read.mark(who, text); if (!old) this.fast = false; $('#skip').textContent = old ? 'Skip what I know' : this.long ? 'Skip the story' : 'Skip';
     if (this.onspeak) await this.onspeak(who, face);
     text = text.replace('{name}', G.name || 'examiner').replace('{Checks}', () => { const n = COUNT[checksToday()]; return n[0].toUpperCase() + n.slice(1); });
     Log.add(who ? 'talked' : 'thought', who ? called(who) : '', text.replace('*khm*', '(coughs)'));
-    box.className = 'on ' + (who ? 'who-' + who : 'thought') + (old ? ' old' : '');
+    box.className = 'on ' + (who ? 'who-' + who : 'thought') + (old ? ' old' : '') + (old || this.deep ? ' way' : '');
     $('#talk .plate').innerHTML = who ? `<b>${esc(called(who))}</b>` : '';
     const out = $('#talk .words');
     out.innerHTML = '';
@@ -114,6 +116,7 @@ const Talk = {
       done = true;
     })();
     await Promise.race([typing, this.click()]);
+    if (this.leap) { done = true; Voice.stop(); if (who === 'judge') Sound.crackle(false); this.open = false; return; }
     if (!done) { done = true; parts.forEach(p => p[1].style.visibility = ''); }
     if (who === 'judge') Sound.crackle(false);
     $('#talk .more').style.visibility = '';
@@ -124,11 +127,11 @@ const Talk = {
   /* a click stops it, and leaves the line standing */
   next() { this.fast = false; if (this.skip) { const f = this.skip; this.skip = null; f(); return true; } },
   async run(lines) {
-    for (const [who, text, face, w] of lines || []) if (when(w)) await this.say(who, text, face || CAST[who]?.face);
-    this.hide();
+    this.deep++; for (const [who, text, face, w] of lines || []) if (when(w)) await this.say(who, text, face || CAST[who]?.face);
+    this.deep--; this.hide(); if (!this.long && !this.deep) this.leap = false;
   },
   /* past everything that has been read before, to the next new line, or to the next thing to do */
-  hurry() { if (!this.open || !$('#talk').classList.contains('old')) return; Sound.click(); this.fast = true; const f = this.skip; this.skip = null; if (f) { f(); setTimeout(() => { if (this.fast && this.skip) { const g = this.skip; this.skip = null; g(); } }, 0); } },
+  hurry() { if (!this.open) return; Sound.click(); if (!$('#talk').classList.contains('old')) { if (!this.deep) return; this.leap = true; const f = this.skip; this.skip = null; if (f) f(); return; } this.fast = true; const f = this.skip; this.skip = null; if (f) { f(); setTimeout(() => { if (this.fast && this.skip) { const g = this.skip; this.skip = null; g(); } }, 0); } },
   hide() { $('#talk').className = ''; this.skip = null; },
   /* a decision out of the case files: something set, something said */
   async decide(list) {
@@ -138,7 +141,7 @@ const Talk = {
   },
   /* a small question with a few buttons; `head` stands above them, `file` lets the player look things up first */
   ask(options, { head = '', file = false } = {}) {
-    this.fast = false; return new Promise(r => {
+    this.fast = this.leap = false; return new Promise(r => {
       const m = el('div', 'choices' + (file ? ' words' : ''), head ? `<h3>${head}</h3>` : '');
       options.forEach((o, i) => {
         const b = el('button', o[2] ? 'struck' : '', `<b>${o[0]}</b>${o[1] ? `<small>${o[1]}</small>` : ''}`); b.disabled = !!o[2];
@@ -191,7 +194,7 @@ addEventListener('click', e => {
 });
 addEventListener('keydown', e => {
   Sound.wake(); if ($('#panel')) { if (e.key === 'Escape') Settings.shut(); return; }
-  if (e.key === 's' && Talk.open && !e.target.closest('input,textarea')) return Talk.hurry();
+  if (e.key === 's' && Talk.open && $('#talk').classList.contains('old') && !e.target.closest('input,textarea')) return Talk.hurry();
   if ((e.key === 'Enter' || e.key === ' ') && Talk.open && !e.target.closest('input') ) {
     if (!e.repeat) Talk.next();
     e.preventDefault();
