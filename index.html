@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reasonable Doubt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A courtroom mystery. Read the papers, question the witnesses, and stamp a verdict. Nobody will tell you if you were right.">
+<meta name="author" content="Mikado">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0c0d">
+<meta property="og:title" content="Reasonable Doubt">
+<meta property="og:description" content="Every case is closed the day it is opened. A free courtroom mystery by Mikado.">
+<meta property="og:image" content="/img/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body class="landing">
+<nav class="bar-top">
+  <a class="home" href="index.html" aria-current="page">Reasonable Doubt</a>
+  <a href="scrapbook.html">Scrapbook</a>
+  <a href="download.html">Download</a>
+  <button id="sound"><i></i></button>
+</nav>
+
+<header class="hero" id="hero">
+  <canvas id="city" aria-hidden="true"></canvas>
+  <h1><span>Reasonable</span> <span>Doubt</span></h1>
+  <div class="go">
+    <p>In the city of Varn, every case is closed the day it is opened. You are the new examiner.</p>
+    <a class="main" href="download.html" id="get">Download<span> for free</span></a>
+    <a class="second" href="play/">Play<span> in the browser</span></a>
+  </div>
+  <div class="hand" id="hand" role="group" aria-label="Seven people from the game">
+    <div class="folder" id="folder" aria-hidden="true"><b></b><u>Closed</u><s></s></div>
+  </div>
+  <div class="scrim" id="scrim"></div>
+</header>
+
+<main>
+  <section class="stand" id="stand">
+    <div class="ask">
+      <h2>Somebody ate the last bun</h2>
+      <p id="hint">Hinata says that it wasn't him. Pick up a paper, and put it on the sentence that it proves wrong.</p>
+    </div>
+    <div class="witness"><img id="face" src="img/cast/hinata-smile.webp" alt="Hinata, smiling" width="600" height="600"><p class="plate">Hinata <span>The witness</span></p></div>
+    <ol class="lines" id="lines"></ol>
+    <p class="heard" role="status" id="heard"></p>
+    <div class="papers" id="papers"></div>
+    <div class="slash" id="slash" aria-hidden="true"><b>Objection</b></div>
+  </section>
+
+  <section class="day" id="day">
+    <h2>A day at court</h2>
+    <div class="times" role="tablist" aria-label="A day at court" id="times"></div>
+    <div class="screen" id="screen"></div>
+    <ul class="facts">
+      <li><b>7</b> cases, and four ways it can end</li>
+      <li><b>7</b> debates, and each one has its own rule</li>
+      <li><b>39</b> evenings with people who remember what you did</li>
+      <li><b>2</b> languages to hear it in: Japanese and English</li>
+    </ul>
+  </section>
+
+  <section class="book-ad">
+    <div class="pile" id="pile" aria-hidden="true"></div>
+    <div>
+      <h2>Seventeen people, one scrapbook</h2>
+      <p>Photographs, identity cards, and what was in their pockets. Some lines have been blacked out. You can look anyway.</p>
+      <a class="main" href="scrapbook.html">Open the scrapbook</a>
+    </div>
+  </section>
+
+  <section class="verdict">
+    <h2>Will you take the case?</h2>
+    <p>It is free. There is no account, and there are no ads.</p>
+    <div class="well" id="well"><strong hidden>Yours</strong></div>
+    <div class="stamps"><button id="take"><b>Take it</b><span>Windows, Mac, Android, iPhone</span></button><a href="play/"><b>Only a look</b><span>Play in the browser</span></a></div>
+  </section>
+</main>
+
+<aside class="begun" id="begun" role="status" hidden><b>It is on its way</b><p></p><a href="download.html">Show me how</a><button>Close</button></aside>
+
+<footer>
+  <p><b>A game by Mikado</b></p>
+  <p>The portraits were made with the Picrew image maker <span lang="ja">たょ錬成</span> by <span lang="ja">そんたょ</span>.</p>
+  <p>Typefaces: Dela Gothic One, Courier Prime, Jersey 10 and Reenie Beanie, under the <a href="fonts/LICENSE.txt">SIL Open Font License</a>.</p>
+</footer>
+<script src="people.js"></script>
+<script src="site.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>

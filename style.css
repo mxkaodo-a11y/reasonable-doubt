@@ -1,0 +1,31 @@
+/* What all the pages share */
+@font-face { font-family: Dela; src: url(fonts/dela.woff2); font-display: swap; }
+@font-face { font-family: Typed; src: url(fonts/courier.woff2); font-display: swap; }
+@font-face { font-family: Typed; src: url(fonts/courier-bold.woff2); font-weight: 700; font-display: swap; }
+@font-face { font-family: Pix; src: url(fonts/jersey.woff2); font-display: swap; }
+@font-face { font-family: Hand; src: url(fonts/reenie.woff2); font-display: swap; }
+:root { --ink: #0d0c0d; --coal: #1f1e21; --light: #e9dfc0; --paper: #cfc5a3; --sheet: #ded5b6; --manila: #a99673; --dust: #8f8877; --red: #b0262a; --blue: #2c5276; --out: cubic-bezier(.23, 1, .32, 1); --both: cubic-bezier(.77, 0, .175, 1); --drawer: cubic-bezier(.32, .72, 0, 1); color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ink); color: var(--light); font: 18px/1.55 Typed, monospace; overflow-x: clip; }
+h1, h2, h3 { font-family: Dela, sans-serif; font-weight: 400; line-height: 1.12; margin: 0; text-wrap: balance; }
+img { -webkit-user-drag: none; user-select: none; } button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+a { color: inherit; } :focus-visible { outline: 4px solid #7fb2dd; outline-offset: 3px; }
+[lang=ja] { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; }
+
+.bar-top { position: absolute; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(14px, 2.6vw, 34px); padding: 14px clamp(16px, 3vw, 40px); font: 17px/1 Dela, sans-serif; }
+.bar-top a { text-decoration: none; padding: 10px 2px 12px; border-bottom: 3px solid transparent; text-shadow: 0 0 6px var(--ink), 0 2px 0 var(--ink); } .bar-top a[aria-current] { border-color: var(--light); } .bar-top .home { margin-right: auto; white-space: nowrap; } .landing .home { border-color: transparent !important; }
+#sound { flex: none; background: var(--ink); border: 2px solid var(--dust); width: 42px; height: 42px; display: grid; place-items: center; padding: 0; } #sound i { width: 20px; height: 18px; background: var(--light); clip-path: polygon(0 30%, 25% 30%, 55% 0, 55% 100%, 25% 70%, 0 70%, 0 30%, 68% 30%, 78% 30%, 78% 70%, 68% 70%, 68% 30%, 88% 10%, 100% 10%, 100% 90%, 88% 90%, 88% 10%, 68% 30%, 0 30%); } #sound[aria-pressed=true] i { clip-path: polygon(0 30%, 25% 30%, 55% 0, 55% 100%, 25% 70%, 0 70%); background: var(--dust); }
+
+.main, .second { display: inline-block; text-align: center; text-decoration: none; font-family: Dela, sans-serif; transition: transform .14s var(--out), box-shadow .14s var(--out), background-color .15s ease, color .15s ease; }
+.main { background: var(--light); color: var(--ink); font-size: 22px; padding: 15px 26px 19px; border: 0; box-shadow: 6px 6px 0 #000; } .second { background: var(--ink); border: 3px solid var(--light); font-size: 18px; padding: 13px 22px 16px; }
+.main:active, .second:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0 #000; }
+@media (hover: hover) and (pointer: fine) { .main:hover { background: #fff; } .second:hover { background: var(--light); color: var(--ink); } .bar-top a:hover { border-color: var(--dust); } #sound:hover { border-color: var(--light); } }
+
+/* black bars over some of the words */
+.bar { all: unset; cursor: pointer; display: inline; border-radius: 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; background: #141214; color: transparent; padding: 1px 3px; transition: background-color .25s ease, color .25s ease; } .bar:focus-visible { outline: 3px solid #2c5276; outline-offset: 2px; }
+.bar.open { background: rgba(44, 82, 118, .16); color: inherit; cursor: text; } .bar.shut span { letter-spacing: -.02em; overflow-wrap: anywhere; } .bar.no { background: var(--red); }
+@media (hover: hover) and (pointer: fine) { .bar:not(.open):hover { background: #3a363a; } }
+
+footer { text-align: center; padding: 48px 20px 60px; font-size: 15.5px; color: #aaa083; } footer p { margin: 0 0 6px; } footer b { font: 22px Dela, sans-serif; font-weight: 400; color: var(--light); }
+@media (max-width: 560px) { .bar-top { font-size: clamp(11px, 3.25vw, 15px); gap: clamp(9px, 3.1vw, 16px); padding: 8px 12px 8px 14px; } .bar-top a { padding: 13px 0 11px; } #sound { width: 38px; height: 38px; } }
