@@ -27,7 +27,7 @@ const CAST = {
   /* `clean`: once this has happened, or on any later day, the pictures ending in "clean" are used */
   takahashi: { name: 'Takahashi', role: 'Office messenger', voice: 220, face: 'worried', seat: 'witness', clean: 'cloth' },
   saal:   { name: 'Captain Saal', role: 'Master of the Marit', voice: 148, face: 'calm', seat: 'witness' },
-  captain: { name: 'Captain Saal', role: 'From the gallery', voice: 148 },
+  captain: { name: 'Captain Saal', role: 'From the gallery', voice: 148, as: 'saal' },
   orr:    { name: 'Matthis Orr', role: 'Keeper, Varn Point', voice: 110, face: 'calm', seat: 'witness' },
   lund:   { name: 'Lund, Ada Ida', role: 'Dyer. One person, according to the registry', voice: 311 },
   ada:    { name: 'Ada Lund', role: 'Dyer', voice: 330, face: 'smile', seat: 'witness', side: 'left' },
@@ -51,6 +51,13 @@ const CAST = {
   agnes:  { name: 'Agnes Brandt', role: 'The mother of the groom', voice: 247, face: 'calm', seat: 'witness' },
   mother: { name: 'Agnes Brandt', role: 'From the gallery', voice: 247, as: 'agnes' },
   silas:  { name: 'Silas', role: 'Piano tuner', voice: 139, face: 'calm', seat: 'witness' },
+  /* Part Two: js/case9.js and after */
+  gunman: { name: 'Silas', role: 'The accused', voice: 139, face: 'calm', seat: 'dock', as: 'silas' },
+  idadock: { name: 'Ida Lund', role: 'The accused', voice: 294, face: 'neutral', seat: 'dock', as: 'ida' },
+  keigone: { name: 'Kei', role: 'The accused. Nobody knows where he is', voice: 165 },
+  akidock: { name: 'Akihito', role: 'The accused', voice: 130, face: 'grave', seat: 'dock', as: 'akihito' },
+  gatedock: { name: 'The gatekeeper', role: 'The accused', voice: 233, face: 'calm', seat: 'dock', as: 'gate' },
+  orraway: { name: 'Matthis Orr', role: 'Outside', voice: 110, as: 'orr' },
   syuriaway: { name: 'Syuri', role: 'From the gallery', voice: 247 },
 };
 
@@ -68,6 +75,13 @@ const WRONG = [
   ['hinata', 'Now that is what this court has been missing.', 'smile'],
   ['hinata', 'Beautifully put. I mean it.', 'laugh'],
   ['hinata', 'I shall be sorry when this afternoon is over.', 'smile'],
+];
+/* in Part Two nobody is enjoying it */
+const WRONG2 = [
+  ['hinata', 'No. I am sorry. I would like it to be that, too.', 'weary'],
+  ['hinata', 'That isn\'t it. Take your time. We have nowhere to be.', 'neutral'],
+  ['hinata', 'It doesn\'t hold. I wish that it did.', 'weary'],
+  ['hinata', 'No. I used to be pleased when you did that.', 'weary'],
 ];
 const EMPTY = [['', 'My voice has run out before my questions have.']];
 

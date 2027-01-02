@@ -23,7 +23,7 @@ const Trial = {
   people() {
     Object.keys(SEATS).filter(k => /^ring/.test(k)).forEach(k => delete SEATS[k]);
     const stand = (seat, face) => `<div class="actor" data-seat="${seat}"><img alt=""${face ? ` src="${pic(`cast/${face}.webp`)}" data-want="${face}"` : ''}><div class="lectern"></div></div>`;
-    $('#world').innerHTML = stand('witness') + stand('pros', Case().seats?.hinata ? '' : 'hinata-smile') + stand('def', 'akihito-neutral') + (CAST[Case().dock]?.face ? stand('dock', mien(Case().dock, CAST[Case().dock].face)) : '');
+    $('#world').innerHTML = stand('witness') + stand('pros', Case().seats?.hinata ? '' : Case().part === 2 ? 'hinata-neutral' : 'hinata-smile') + stand('def', Case().def || 'akihito-neutral') + (CAST[Case().dock]?.face ? stand('dock', mien(Case().dock, CAST[Case().dock].face)) : '');
     this.track();
   },
   /* everybody at once: a debate, played like one witness with many mouths. Some of it is wrong, and has to be stopped. Some of it is right, and nobody has noticed */
@@ -187,23 +187,23 @@ const Trial = {
   /* `why`: what was the matter with it, for everybody who wants help */
   async wrong(before, why) { await this.scold(before); if (Level().thoughts) { this.lit = true; if (why) await Talk.run([['', why]]); } },
   async scold(before) {
-    if (Bond.test('akihito+') && !G.heard.shield) { G.heard.shield = 1; if (before) await Talk.run(before); await this.eyes('akihito', 'neutral', 'Struck out'); await Talk.run(Bond.tone('akihito', 'court')); return; }
+    if (Bond.helps('akihito') && !G.heard.shield) { G.heard.shield = 1; if (before) await Talk.run(before); await this.eyes('akihito', 'neutral', 'Struck out'); await Talk.run(Case().part === 2 ? [['akihito', 'That wasn\'t said. I have the record here, and I can\'t find it.', 'neutral']] : Bond.tone('akihito', 'court')); return; }
     const over = G.standing <= 1; this.lose(); const n = this.tapes++;
     if (before) await Talk.run(before);
-    await Talk.run([WRONG[n % WRONG.length]]);
-    if (!over && n % 2 === 0) await Talk.run([['judge', TAPES.wrong]]);
+    const wrong = Case().part === 2 ? WRONG2 : WRONG; await Talk.run([wrong[n % wrong.length]]);
+    if (!over && n % 2 === 0 && !Case().silent) await Talk.run([['judge', TAPES.wrong]]);
     if (n === 0 && Bond.test('city-')) await Talk.run(REPUTE.city.jeer);
     if (G.standing === 1 && Bond.test('city+') && !G.heard.match) { G.heard.match = 1; await Talk.run(REPUTE.city.match); this.gain(); }
   },
   /* the Prosecutor has an answer to every plain paper. True if the player has one, too. */
   async argue(o) {
     if (!o.rebut) return true;
-    await this.eyes('hinata', o.rebut.talk[0][2] || 'neutral', 'If I may'); await Talk.run(o.rebut.talk);
-    let struck = -1; if (Bond.test('hinata+') && !G.heard.struck) { G.heard.struck = 1; const no = o.rebut.answers.map((a, i) => a[1] ? -1 : i).filter(i => i >= 0); struck = no[no.length - 1]; await Talk.run(Bond.tone('hinata', 'court')); }
+    const by = o.rebut.talk[0][0]; await this.eyes(by, o.rebut.talk[0][2] || 'neutral', o.rebut.word || 'If I may'); await Talk.run(o.rebut.talk);
+    let struck = -1; if (Bond.helps('hinata') && !G.heard.struck) { G.heard.struck = 1; const no = o.rebut.answers.map((a, i) => a[1] ? -1 : i).filter(i => i >= 0); struck = no[no.length - 1]; await Talk.run(Case().part === 2 ? [['', 'Hinata looks at one of my answers, and shakes his head. Hardly anybody could have seen it.']] : Bond.tone('hinata', 'court')); }
     /* what has been tried already doesn't have to be tried again. On Easy there is another go right away */
     const tried = this.tried[o.id + o.line] = this.tried[o.id + o.line] || [];
     for (;;) {
-      const n = await Talk.ask(o.rebut.answers.map((a, i) => [a[0], '', i === struck || (tried.includes(i) && Settings.level !== 'hard')]), { head: 'Answer the Prosecutor', file: true }), [text, right] = o.rebut.answers[n];
+      const n = await Talk.ask(o.rebut.answers.map((a, i) => [a[0], '', i === struck || (tried.includes(i) && Settings.level !== 'hard')]), { head: by === 'hinata' && Case().part !== 2 ? 'Answer the Prosecutor' : `Answer ${esc(called(by))}`, file: true }), [text, right] = o.rebut.answers[n];
       await Talk.run([['me', text]]); if (right) return true; tried.push(n);
       if (Level().candles) { await this.wrong([['', 'It sounded better before I said it. The line stands.']]); return false; }
       await Talk.run([['', 'It sounded better before I said it. I can still say something else.']]);

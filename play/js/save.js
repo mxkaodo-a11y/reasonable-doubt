@@ -16,7 +16,7 @@ const Save = {
   clean(g) {
     if (!g || typeof g !== 'object' || !CASES[g.day - 1] || !Object.hasOwn(PARTS, g.scene)) return null;
     const c = CASES[g.day - 1], n = fresh(), num = (v, max, or) => Number.isFinite(v) ? Math.max(0, Math.min(max, Math.round(v))) : or;
-    const marks = o => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 700).filter(k => o[k]).map(k => [k, 1]));
+    const marks = o => Object.fromEntries(Object.keys(o && typeof o === 'object' ? o : {}).slice(0, 2000).filter(k => o[k]).map(k => [k, 1]));
     n.day = +g.day; n.scene = g.scene; n.name = typeof g.name === 'string' ? g.name.slice(0, 22) : '';
     for (const k of ['flags', 'done', 'got', 'broke', 'heard', 'asked']) n[k] = marks(g[k]);
     if (g.dawn && g.dawn.day === n.day) n.dawn = { day: n.day, flags: marks(g.dawn.flags) };
@@ -27,7 +27,7 @@ const Save = {
   },
   /* the lower half of "Cases and saves" */
   html(old) {
-    return `<h3>Take your game with you</h3><p>${old ? `This code is your game: ${CASES[old.day - 1].title}, ${PARTS[old.scene]}. Copy it, then paste it into this box wherever you want to play on.` : 'Paste a code from another browser, or from the downloaded game, to play on here.'}</p>
+    return `<h3>Take your game with you</h3><p>${old ? `This code is your game: ${CASES[old.day - 1].title}, ${partOf(old)}. Copy it, then paste it into this box wherever you want to play on.` : 'Paste a code from another browser, or from the downloaded game, to play on here.'}</p>
       <label for="code">${old ? 'Your code' : 'Code'}</label><textarea id="code" rows="4" spellcheck="false" autocomplete="off">${old ? this.code(old) : ''}</textarea><p class="said" role="status"></p>
       <div class="two">${old ? '<button class="copy">Copy my code</button><button class="clear">Empty the box</button>' : ''}<button class="load">Load this code</button></div>`;
   },

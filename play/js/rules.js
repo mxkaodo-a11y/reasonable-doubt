@@ -90,6 +90,42 @@ const RULES = {
     },
   },
   scrum: { name: 'All of them', t: 'All of them', x: ['The Prosecutor is alone today, and you aren\'t. He says why everything has to stay as it is, and somebody in this room has an answer. Choose who.'] },
+  /* ---------- Part Two ---------- */
+  whisper: {
+    name: 'Everybody is whispering', t: 'Everybody is whispering', x: ['Nobody dares to speak up. You only hear one word at a time, and the rest is gone again. Listen for the ones that matter.', 'A line that you hold on to can be read in peace.'],
+    words: (l, html) => `<span class="whisper">${html.replace(/<span>([^<]*)<\/span>/g, (_, t) => t.split(/(\s+)/).map(w => /\S/.test(w) ? `<i>${w}</i>` : w).join('')).replace(/<button/g, '<i><button').replace(/<\/button>/g, '</button></i>')}</span>`,
+    fly(c) { c.bits = $$('.whisper > i, .whisper > .nb', c.n); },
+    tick(c) { if (!c.bits?.length) return; const n = c.bits.length, at = c.held() || calm() ? -1 : Math.min(1, c.done() / .8) * (n + 1), wide = by(3, 2, 1.2); c.bits.forEach((b, i) => { const g = b.querySelector('.grab') || b.classList.contains('nb'), on = at < 0 || Math.abs(i - at) < wide || (g && i < at); b.style.opacity = on ? 1 : .07; }); },
+  },
+  temper: {
+    name: 'Everybody is shouting', t: 'Everybody is shouting', x: ['They are angry, and it gets worse. When the red line is full, one can\'t understand a word any more. Call for <b>Order</b> before it is.'],
+    begin() { this.heat = 0; },
+    start(c) { c.meter = el('div', 'temper', '<i></i><button>Order!</button>'); c.ui.append(c.meter); c.ui.classList.add('raging'); c.last = performance.now(); $('button', c.meter).onclick = e => { e.stopPropagation(); this.heat = 0; Sound.slam(); Stage.shake(); Sound.hush(.2); setTimeout(() => Trial.tune(), 700); }; },
+    tick(c, now) { const d = Math.min(80, now - c.last); c.last = now; if (!c.held()) this.heat = Math.min(1, this.heat + d * FAST / by(26000, 15000, 9000)); const v = this.heat, k = Math.max(0, (v - .55) / .45); c.meter.style.setProperty('--h', v * 100 + '%'); c.meter.classList.toggle('hot', v > .7); c.ui.style.setProperty('--rage', c.held() ? 0 : k.toFixed(2)); if (c.n && !calm() && k > 0 && !c.held()) { c.n.style.translate = `${(Math.random() - .5) * 26 * k}px ${(Math.random() - .5) * 20 * k}px`; } else if (c.n) c.n.style.translate = ''; },
+  },
+  smudge: {
+    name: 'It is all smudged', t: 'It is all smudged', x: ['Nobody is quite sure of what they have seen. Move over the words, and wipe them clean.'],
+    fly(c) { c.clear = 0; c.at = null; },
+    start(c) { c.ui.classList.add('smudged'); c.ui.addEventListener('pointermove', e => { if (c.at) c.clear = Math.min(1, c.clear + Math.hypot(e.clientX - c.at[0], e.clientY - c.at[1]) / by(260, 480, 800)); c.at = [e.clientX, e.clientY]; }); },
+    tick(c) { const own = c.done() * by(2, 1.1, .7), v = c.held() ? 1 : Math.min(1, c.clear + own); c.ui.style.setProperty('--smudge', ((1 - v) * 9).toFixed(1) + 'px'); },
+  },
+  cross: {
+    name: 'Nobody lets anybody finish', t: 'Nobody lets anybody finish', x: ['They are all on their feet. There are always two of them talking, and they get louder and quieter. Stop the one that you want.'],
+    two: true, tick(c, now) { const s = calm() ? 0 : Math.sin(now / by(1100, 850, 600)), [a, b] = [$('.line.one', c.air), $('.line.two', c.air)]; if (!a || !b) return; a.style.opacity = c.held() ? '' : .62 + .38 * s; b.style.opacity = c.held() ? '' : .62 - .38 * s; },
+  },
+  mirror: {
+    name: 'The other way round', t: 'The other way round', x: ['What they say is a mirror image. Tap a line to turn it round. Then you can stop it.'],
+    words: (l, html) => `<button class="turnit" aria-label="Turn it round"><span>${html.replace(/<button class="grab/g, '<b class="mirrored').replace(/<\/button>/g, '</b>')}</span></button><span class="right" hidden>${html}</span>`,
+    fly(c) { const b = $('.turnit', c.n), r = $('.right', c.n); const turn = e => { if (e) { e.stopPropagation(); e.preventDefault(); } if (r.hidden) { b.remove(); r.hidden = false; c.n.classList.add('turned'); Sound.whoosh(); } }; c.turn = turn; b.onpointerdown = b.onclick = turn; },
+    tick(c) { if (c.turn && Settings.level === 'easy' && c.done() > .22) c.turn(); },
+  },
+  absent: {
+    name: 'Nobody', t: 'Nobody', x: ['In her book it always says "nobody". But there was somebody. Tap the word, and say who it was.'],
+    begin() { this.done = new Set(); },
+    words(l, html) { let n = 0; return html.replace(/\[([^\]|]+)\|([^\]]+)\]/g, (_, no, yes) => { const k = l.id + n++; return this.done.has(k) ? `<em class="named">${yes}</em>` : `<button class="nobody" data-k="${k}" data-yes="${yes}">${no}</button>`; }); },
+    fly(c) { $$('.nobody', c.n).forEach(b => b.onpointerdown = b.onclick = e => { e.stopPropagation(); e.preventDefault(); const k = b.dataset.k; if (this.done.has(k)) return; this.done.add(k); Sound.toll(.2); b.replaceWith(el('em', 'named fresh', b.dataset.yes)); const all = c.lines.reduce((n, l) => n + (l.t.match(/\|/g) || []).length, 0); if (this.done.size >= all && !G.heard.named2) { G.heard.named2 = 1; c.say(c.w.named); } }); },
+    plain: l => l.t.replace(/\[([^\]|]+)\|([^\]]+)\]/g, '$1').replace(/[{}]/g, ''),
+  },
 };
 /* what somebody says, without the signs that are only there for the game */
-const plain = l => l.t.replace(/[{}[\]]/g, '');
+const plain = l => l.t.replace(/\[([^\]|]+)\|[^\]]+\]/g, '$1').replace(/[{}[\]]/g, '');

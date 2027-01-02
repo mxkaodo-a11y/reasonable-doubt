@@ -212,6 +212,8 @@ const Places = {
     for (let y = 0; y < h; y += 13) box(g, 0, y + seed(y) * 4, w, 1, 'rgba(0,0,0,.35)');
   },
   boarded(g, w, h, t) { street(g, w, h, t); shop(g, w, h, t, true); snow(g, w, h, t); },
+  /* in front of the gate */
+  outside(g, w, h, t) { street(g, w, h, t); },
   doorstep(g, w, h, t) {
     box(g, 0, 0, w, h, 26); for (let r = 0; r < h / 12; r++) for (let c = -1; c < w / 24 + 1; c++) box(g, c * 24 + (r % 2) * 12, r * 12, 23, 11, 28 + seed(r * 31 + c) * 14);
     const cx = w / 2, dw = Math.min(w * .5, h * .5), y = h * .74; box(g, cx - dw / 2 - 6, 0, dw + 12, y, 74); box(g, cx - dw / 2, 0, dw, y, 40);
@@ -235,7 +237,7 @@ const Places = {
     for (let i = 7; i > 0; i--) for (const s of [-1, 1]) { const a = h * 1.1 / i, b = h * 1.1 / (i + 1), v = 74 - i * 7;
       poly(g, [[cx + s * a, cy - a * .9], [cx + s * b, cy - b * .9], [cx + s * b, cy + b * .9], [cx + s * a, cy + a * .9]], v * .5);
       for (let r = 0; r < 5; r++) { const k = -.8 + r * .36; if (i === 2 && s === 1 && r === 2) continue; poly(g, [[cx + s * a * .99, cy + a * k], [cx + s * b * 1.02, cy + b * k], [cx + s * b * 1.02, cy + b * (k + .28)], [cx + s * a * .99, cy + a * (k + .28)]], v + r % 2 * 14 + 14); } }
-    glow(g, cx, cy, h * .4, 150, .5); archivist(g, cx, cy + h * .24, h / 330, 8); glow(g, cx, h * .1, h * .5, 200, .25);
+    glow(g, cx, cy, h * .4, 150, .5); if (!(G.day > 8) || (G.day === 9 && G.scene !== 'evening' && G.scene !== 'week')) archivist(g, cx, cy + h * .24, h / 330, 8); glow(g, cx, h * .1, h * .5, 200, .25);
   },
   key(g, w, h, t) {
     box(g, 0, 0, w, h, ramp(g, 0, 0, 0, h, 40, 66)); for (let y = 0; y < h; y += 11) box(g, 0, y + seed(y) * 5, w, 1, 28); const cx = w / 2, cy = h * .42, s = h / 170; glow(g, cx, cy, h * .55, 225, .6);

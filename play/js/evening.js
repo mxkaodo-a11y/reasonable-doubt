@@ -1,6 +1,7 @@
 /* The stamp, and what it did. Nobody here will ever say whether it was right. */
 const Verdict = {
   async run() {
+    if (Case().unfinished) { G.verdict = 'pending'; G.flags['pending' + G.day] = 1; return; }          // nobody is left to stamp
     Stage.clear(); Scenery.set('verdict'); Sound.play('rain'); const w = $('#world'), name = Case().accused; w.className = 'verdict';
     w.innerHTML = `<div class="case"><h2>${name}</h2><p>File opened today. To be closed today.</p><div class="well"><span>Verdict</span></div><i class="tab">${name[0]}</i></div>
       <button class="reread">Read the file</button>
@@ -84,7 +85,7 @@ const Evening = {
 
 const Report = {
   async run() {
-    Stage.clear(); Scenery.set('verdict'); Sound.play('rain'); const w = $('#world'); w.className = 'report' + (G.flags.end_key && Case().last ? ' leans' : '');
+    Stage.clear(); Scenery.set('verdict'); Sound.play('rain'); const w = $('#world'); w.className = 'report' + (G.flags.end_key && Case().last || Case().leans ? ' leans' : '');
     w.innerHTML = `<div class="platen"><div class="sheetp"><p class="typed"></p></div><i class="roller"></i></div><p class="goon">Type your report. Any key, or tap.</p>`;
     await Stage.black(false); const out = $('.typed', w), text = Case().report, all = [...typeof text === 'function' ? text() : text]; let n = 0, word = null, last = performance.now();
     await new Promise(done => {
@@ -128,7 +129,8 @@ const End = {
     if (Case().last) return this.last(w, m, s, many);
     /* a file that isn't part of anything goes back into its drawer */
     if (Case().bonus) { w.innerHTML = `<h2>The drawer is closed</h2><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p><p>There is nothing else in it.</p><div><button class="again">Open this file again</button><button class="home">Leave the building</button></div>`; const go = await this.pick(); return go === 'home' ? 'title' : 'morning'; }
-    w.innerHTML = `<h2>End of the ${Case().day} day</h2><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p>
+    if (Case().part === 2) { const left = { 9: 13, 10: 12, 11: 11, 12: 9, 13: 8 }[G.day]; w.innerHTML = `<small class="partof">Part Two</small><h2>${Case().title}</h2><p>${Case().unfinished ? 'You have put the stamp away.' : `You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.`}</p>${Walk.slip() ? `<p>Before the trial you had written down one name: ${esc(Walk.slip())}.</p>` : ''}<p>${COUNT[left] ? COUNT[left][0].toUpperCase() + COUNT[left].slice(1) : left} of you are left.</p><div><button class="next">${spent ? 'Go on to the next day' : 'Go on to the evening'}</button><button class="again">Open this file again</button><button class="home">Leave it for now</button></div>`; }
+    else w.innerHTML = `<h2>End of the ${Case().day} day</h2><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p>
       ${spent && !more ? '<p>The next file is still being typed.</p>' : ''}<div>${!spent ? '<button class="next">Go on to the days between</button>' : more ? '<button class="next">Go on to the next day</button>' : ''}<button class="again">Open this file again</button><button class="home">Leave the building</button></div>`;
     const go = await this.pick();
     if (go === 'next' && !spent) return 'week';
@@ -140,9 +142,9 @@ const End = {
   /* the last page of all. It says how it has ended, and not whether that was right */
   async last(w, m, s, many) {
     const all = Case().endings, k = Object.keys(all).find(f => G.flags[f]) || 'end_goat', seen = Object.keys(all).filter(f => Book.has.has(f)).length; w.classList.add('last-page');
-    w.innerHTML = `<small>Reasonable Doubt</small><h2>${all[k].t}</h2><p>${all[k].x}</p><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p><p class="ways">There are four ways out of this building. ${seen >= 4 ? 'You have found all of them.' : `You have found ${COUNT[seen]}.`}</p>
-      <p class="drawer"><b>There is one more file, in the bottom drawer.</b> It is under "Cases and saves", on the first page.</p>
-      <p class="by">The city of Varn and its story by Mikado. The portraits were made with the Picrew image maker <span lang="ja">たょ錬成</span> by <span lang="ja">そんたょ</span>.</p><div><button class="again">Open this file again</button><button class="home">Leave the building</button></div>`;
-    const go = await this.pick(); return go === 'home' ? 'title' : 'morning';
+    w.innerHTML = `<small>Reasonable Doubt</small><h2>${all[k].t}</h2><p>${all[k].x}</p><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p><p class="ways">There are four ways out of ${Case().part === 2 ? 'this gate' : 'this building'}. ${seen >= 4 ? 'You have found all of them.' : `You have found ${COUNT[seen]}.`}</p>
+      ${Case().part === 2 ? '' : `<p class="drawer"><b>A week and a half later the gate falls shut.</b> That is Part Two. What you have done comes with you. And there is one more file, in the bottom drawer, under "Cases and saves".</p>`}
+      <p class="by">The city of Varn and its story by Mikado. The portraits were made with the Picrew image maker <span lang="ja">たょ錬成</span> by <span lang="ja">そんたょ</span>.</p><div>${Case().part === 2 ? '' : '<button class="next">Go on to Part Two</button>'}<button class="again">Open this file again</button><button class="home">Leave the building</button></div>`;
+    const go = await this.pick(); if (go === 'next') { G.day = PART2; G.dawn = null; } return go === 'home' ? 'title' : 'morning';
   },
 };

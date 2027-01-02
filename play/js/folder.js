@@ -10,7 +10,7 @@ const Folder = {
   open({ tab = 'docs', object = false, show: belongs = false, both = '', slam = 'It belongs to this', few = null, start = [] } = {}) {
     $$('.found').forEach(n => n.remove());
     return new Promise(done => {
-      const keys = [...Object.keys(Case().docs).filter(d => d !== Case().late || G.hasLog), ...G.notes];
+      const keys = [...Object.keys(Case().docs).filter(HAS), ...G.notes];
       if (few && !few.length) few = null; const slots = [start[0] || null, start[1] || null], blank = ['a paper that disagrees', 'the reason why']; let now = null, slot = slots[0] ? 1 : 0;
       const s = el('div', 'sheet folder' + (both ? ' both' : ''), `<div class="file" data-name="${esc(Case().accused)}"><button class="shut">${object || belongs || both ? 'Back' : 'Close'}</button>
         ${both ? `<p class="claim"><q>${esc(both)}</q> and <button data-slot="0"></button> are both true, because of <button data-slot="1"></button></p>` : ''}
@@ -41,7 +41,7 @@ const Folder = {
         else if (e.target === s || e.target.closest('.shut')) { Sound.click(); end(null); }
       };
       $('#world').append(s); Sound.paper(); mark();
-      show(slots[0] || (few ? few[0] : tab === 'notes' && G.notes.length ? G.notes[G.notes.length - 1] : 'A'));
+      show(slots[0] || (few ? few[0] : tab === 'notes' && G.notes.length ? G.notes[G.notes.length - 1] : keys[0]));
     });
   },
 };

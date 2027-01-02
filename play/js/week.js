@@ -9,7 +9,9 @@ const Bond = {
   heart(who) { return Object.keys(G.flags).filter(f => f.endsWith('_heart') && MEETS[f.slice(0, -6)]).pop() === who + '_heart' && this.points(who) >= 0; },
   love() { return Object.keys(MEETS).find(k => this.heart(k)); },
   /* syuri+  syuri++  syuri*  syuri-  city+  court-  love */
+  before(who) { return this.points(who); }, wasHeart(who) { return this.heart(who); },
   test(k) {
+    if (Case()?.part === 2) { const [, who, sign] = k.match(/^(\w+?)(\+\+|\+|-|\*)$/) || []; return k === 'love' ? Tie.open.some(x => Tie.heart(x)) : Tie.people.includes(who) && Tie.test(who, sign); }
     if (k === 'love') return !!this.love();
     const [, who, sign] = k.match(/^(\w+?)(\+\+|\+|-|\*)$/) || [];
     if (REPUTE[who]) { const n = this.repute(who); return sign === '+' ? n >= 3 : sign === '-' ? n <= -3 : false; }
@@ -21,9 +23,12 @@ const Bond = {
   tone(who, kind) { const m = MEETS[who][kind]; return this.heart(who) ? m.heart : m.friend; },
   said(which) { const n = this.repute(which); return REPUTE[which].say.find(([at]) => n >= at)[1]; },
   called() { return CALLED.find(c => c.any.filter(f => G.flags[f]).length >= c.n).t; },
-  remember(flag) { const who = Object.entries(this.gave[flag] || {}).find(([k, n]) => n && MEETS[k]); if (who) toast(`${esc(this.name(who[0]))} will remember that.`, 2600, 'minds'); },
+  /* who helps in court: a friend, or whoever has come along (js/walk.js) */
+  helps(who) { return !(Case().mute || []).includes(who) && (this.test(who + '+') || !!G.done['with.' + who]); },
+  remember(flag) { if (TIES[flag]) return Tie.tell(flag); if (Case().part === 2) return; const who = Object.entries(this.gave[flag] || {}).find(([k, n]) => n && MEETS[k]); if (who) toast(`${esc(this.name(who[0]))} will remember that.`, 2600, 'minds'); },
   /* a friend who has come to watch, and has nothing to do with the case */
   gallery() {
+    if (Case().part === 2) return;
     const c = Case(), busy = [c.dock, ...c.witnesses.flatMap(w => w.pair || [w.id])].map(id => CAST[id]?.as || id);
     return Object.keys(MEETS).filter(k => MEETS[k].gallery && when(MEETS[k].gallery.free) && this.test(k + '+') && G.day > (MEETS[k].from || 1) - 1 && !(MEETS[k].who || [k]).some(id => busy.includes(id))).sort((a, b) => this.points(b) - this.points(a))[0];
   },
@@ -48,6 +53,7 @@ const Week = {
   },
   facts(k) { const d = this.data(k); return d.meets.filter((m, i) => G.flags[`seen_${d.key}_${i + 1}`]).map(m => m.fact); },
   async run() {
+    if (Case().part === 2) return Nights.run();
     Stage.clear(); Sound.play('rain');
     while (G.free > 0) {
       const who = await this.board(); if (!who) break;

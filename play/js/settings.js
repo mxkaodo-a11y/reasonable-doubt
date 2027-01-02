@@ -67,7 +67,7 @@ const Level = () => LEVELS[Settings.level];
 /* What to do next. All of it is worked out from the case files: which line can be stopped, with what, and where that can be found.
    The words of the notes say why. So a new case has hints as soon as it has notes. */
 const Hint = {
-  left: () => Math.max(0, Level().thoughts - (Level().thoughts < 99 ? G.thought : 0)),
+  left: () => Math.max(0, Level().thoughts - (Level().thoughts < 99 ? G.thought : 0) + (Level().thoughts && Level().thoughts < 99 && G.done['with.fumi'] ? 3 : 0)),
   spend() { if (!this.left()) return false; if (Level().thoughts < 99) G.thought++; return true; },
   moves: w => [...(w.objections || []), ...(w.both || []), ...(w.shows || [])],
   /* object to it, say that both are true, show what it belongs to (or agree with it) */
@@ -75,7 +75,7 @@ const Hint = {
   must: w => [...w.needs, ...(w.enough || [])],
   open(w) { return this.moves(w).filter(o => !G.got[o.id] && this.must(w).includes(o.id)); },
   keys: o => [...new Set([...(o.with || []), ...(o.whole || []), ...(o.papers || []), ...(o.reasons || [])])],
-  has: k => isDoc(k) ? k !== Case().late || G.hasLog : G.notes.includes(k),
+  has: k => HAS(k),
   /* the best thing in the file for one move: a note, if there is one. "Both true" takes two */
   best(o) {
     const pick = l => l.find(k => !isDoc(k) && this.has(k)) || [].concat(o.show || []).find(k => l.includes(k) && this.has(k)) || l.find(k => this.has(k));

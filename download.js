@@ -14,19 +14,21 @@ const WHERE = {
     ['Download it', 'Tap the button on your phone. Your browser may say that this kind of file can be harmful. Tap "Download anyway".', box('File might be harmful', 'Do you want to download it anyway?', 'Cancel', '*Download anyway')],
     ['Allow your browser to install it', 'Open the file. The phone sends you to its settings, once. Turn on "Allow from this source", and go back.', `<div class="mock win"><b>Install unknown apps</b><p class="switch">Allow from this source <i></i></p></div>`],
     ['Install', 'Tap "Install". If Play Protect asks as well, tap "More details", and then "Install anyway".', `<div class="mock win"><b class="withicon">${ICON}Reasonable Doubt</b><p>Do you want to install this app?</p><div><u>Cancel</u><u class="yes">Install</u></div></div>`]] },
-  iphone: { name: 'iPhone', small: 'And iPad', get: () => [['Open the game', 'play/', '16 MB']], about: 'Apple only allows apps from its own store. So this one goes straight from Safari to your Home Screen. There it has its own icon, fills the screen, and works without the internet.', steps: [
+  iphone: { name: 'iPhone', small: 'And iPad', get: () => [['Open the game', 'play/', '26 MB']], about: 'Apple only allows apps from its own store. So this one goes straight from Safari to your Home Screen. There it has its own icon, fills the screen, and works without the internet.', steps: [
     ['Open the game in Safari', 'Use the button on your iPhone or iPad. Then tap Share. In newer versions it is behind the three dots at the bottom.', `<div class="mock bar"><span>play</span><u class="yes">${SHARE}</u></div>`],
     ['Add to Home Screen', 'Scroll down in the list, tap "Add to Home Screen", and then "Add".', `<div class="mock menu"><p>Copy</p><p>Add Bookmark</p><p class="yes">Add to Home Screen ${PLUS}</p></div>`],
     ['Open it from there', 'Stay online the first time. After a moment it says that it is saved on your device. From then on it also works on a plane.', `<div class="mock home">${ICON}<span>Doubt</span></div>`]] },
   browser: { name: 'Browser', small: 'Nothing to install', get: () => [['Play now', 'play/', '']], about: 'For a first look, or for a computer that isn\'t yours. Your game is saved in this browser.', steps: [
     ['Press play', 'It works in every browser that is up to date, and on a phone as well.', `<div class="mock files">${ICON}<span>That was all</span></div>`]] },
 };
+/* the game in the browser is always the newest one. The files to download may take a little longer */
+if (VERSION !== '1.3.0') $('.intro').insertAdjacentHTML('beforeend', `<p class="newer"><b>Part Two is already in the browser.</b> The files to download don't have it yet. They follow soon. <a href="play/">Play in the browser</a></p>`);
 const QA = [
   ['Why does my computer warn me?', 'Windows, Mac and Android warn about every program from somebody they don\'t know. Being known costs money every year, and this is a free game. The warning appears once.'],
   ['Can I take my game from one device to another?', 'Yes. In the game, open "Cases and saves" and copy your code. On the other device, open "Cases and saves" and paste it there.'],
   ['I have played in Safari. Is my game on the Home Screen too?', 'Not by itself: an iPhone keeps the two apart. Take your code with you, as above.'],
   ['There is a new version. Do I lose my game?', 'No. Simply open the new file. On a Mac, drag the new app over the old one. On Android, don\'t uninstall the old one first.'],
-  ['How long is it?', 'Seven cases, and every one takes about half an hour. Then there are the evenings.'],
+  ['How long is it?', 'There are seven cases in Part One, and six in Part Two. Most of them take about half an hour. Then there are the evenings.'],
   ['Is it too difficult for me?', 'You choose how difficult it is, and you can change your mind at any time. There are also settings for bigger patience: slower text, less movement, and less noise.'],
   ['Is there a language other than English?', 'The text is English. The voices are Japanese, and you can change them to English in the settings.'],
   ['How do I get rid of it?', 'On Windows, remove it in the settings, under Apps. On a Mac, drag the app to the Trash. On a phone, remove it like any other app.'],

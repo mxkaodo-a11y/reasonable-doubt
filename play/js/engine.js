@@ -19,6 +19,8 @@ const today = () => ({ checks: 8, done: {}, notes: [], hasLog: false, standing: 
 const fresh = () => ({ scene: 'title', day: 1, name: '', flags: {}, dawn: null, ...today() });
 let G = fresh();
 const Case = () => CASES[G.day - 1];
+/* where Part Two begins (js/case9.js and after, js/walk.js, js/nights.js) */
+const PART2 = 9;
 const when = w => !w || w.split(' ').every(k => { const no = k[0] === '!', key = no ? k.slice(1) : k; return no !== (key === 'love' || /\W$/.test(key) ? Bond.test(key) : !!G.flags[key]); });
 /* which picture somebody wears for a face. Some people only get cleaned up later (see `clean` in js/story.js). */
 const mien = (who, face) => `${CAST[who].as || who}-${face}${CAST[who].clean && (G.day > 1 || G.scene === 'week' || G.flags[CAST[who].clean]) ? 'clean' : ''}`;

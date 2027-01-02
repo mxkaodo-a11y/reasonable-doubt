@@ -113,6 +113,13 @@ if (MINE) { $('#get').href = MINE; $('#get span').textContent = ` for ${NEXT[0]}
   times.onclick = e => { const b = e.target.closest('button'); if (b) show(now = +b.id.slice(1)); }; times.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: 4 }[e.key]; if (d) { e.preventDefault(); show(now = (now + d) % 5, true); } }; show(0);
 }
 
+/* ---------- the book at the gate. What one writes into it stays on this page ---------- */
+$('#gatebook').onsubmit = e => {
+  e.preventDefault(); const f = e.currentTarget, n = $('#who').value.trim(), a = $('.answer', f), you = $('.you', f); if (!n) { $('#who').focus(); return; }
+  you.textContent = n; you.append(Object.assign(document.createElement('span'), { textContent: '17:00' })); you.hidden = false; you.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 700, easing: 'steps(14)' });
+  $('.sign', f).hidden = true; setTimeout(() => { $('img', f).src = 'img/cast/gate-grin.webp'; a.textContent = '“You\'ve gone home.”'; a.hidden = false; Say.line('p2-gate-gone'); }, 900);
+};
+
 /* ---------- some photographs, and the stamp ---------- */
 $('#pile').innerHTML = [['toma', 'smile', 2, 6, -9], ['ada', 'smile', 27, 0, 4], ['orr', 'wave', 55, 5, -5], ['gate', 'grin', 9, 46, 6], ['fumi', 'calm', 36, 42, -4], ['saal', 'calm', 64, 44, 8]].map(([p, f, x, y, r]) => `<div style="left:${x}%;top:${y}%;--r:${r}deg;--c1:${PEOPLE[p].ink[0]};--c2:${PEOPLE[p].ink[1]}"><img src="img/cast/${p}-${f}.webp" alt="" loading="lazy" width="600" height="600"></div>`).join('');
 $('#take').onclick = () => { $('#well strong').hidden = false; if (MINE) { location.href = MINE; begun(); } else setTimeout(() => { location.href = 'download.html'; }, 620); }; addEventListener('pageshow', () => { $('#well strong').hidden = true; });

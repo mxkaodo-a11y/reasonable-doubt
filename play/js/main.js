@@ -4,7 +4,7 @@ const Title = {
   async run() {
     Stage.clear(); Scenery.set('title'); Sound.play('rain'); const w = $('#world'), old = Save.get(); w.className = 'title';
     w.innerHTML = `<p class="motto">A closed file is a kindness</p><h1><span>Reasonable</span><span>Doubt</span></h1>
-      <div class="menu"><button class="start">${old ? `Go on<small>${CASES[old.day - 1].title}, ${PARTS[old.scene]}</small>` : 'Open the file'}</button><button class="cases">Cases and saves</button><button class="book">Casebook</button><button class="how">How to play</button><button class="who">Credits</button>${PROGRAM ? '<button class="quit">Quit</button>' : ''}</div>
+      <div class="menu"><button class="start">${old ? `Go on<small>${CASES[old.day - 1].title}, ${partOf(old)}</small>` : 'Open the file'}</button><button class="cases">Cases and saves</button><button class="book">Casebook</button><button class="how">How to play</button><button class="who">Credits</button>${PROGRAM ? '<button class="quit">Quit</button>' : ''}</div>
       <div class="lineup" aria-hidden="true">${['sayaka', 'kei', 'hinata', 'takahashi', 'akihito', 'mizuki', 'syuri'].map((c, i) => `<div style="--r:${[-5, 3, -2, 6, -4, 2, -6][i]}deg"><i class="clip"></i><img src="${pic(`photo/${c}.png`)}" alt=""></div>`).join('')}</div>`;
     Stage.black(false);                                  // nobody has to wait for the light to click on something
     const page = html => { const s = el('div', 'sheet', `<div class="rulebook"><button class="shut">Close</button>${html}</div>`); w.append(s); Sound.paper(); s.onclick = e => { if (e.target === s || e.target.closest('.shut')) s.remove(); }; return s; };
@@ -22,9 +22,10 @@ const Title = {
     const go = await new Promise(r => {
       $('.start').onclick = () => { Sound.click(); r(old || 1); };
       Teach.start = () => { Settings.told.teach = 1; Settings.put(); r(1); };
-      $('.cases').onclick = () => { const s = page(`<h2>Cases</h2><ol>${CASES.map((c, i) => c.bonus ? Book.drawer() ? `<li><p><b>${c.title}</b><br>One more file. It was in the bottom drawer.</p><button data-case="${i + 1}">Open</button></li>` : '<li><p><b>?</b><br>There is one more file, in the bottom drawer. It opens when the seventh one is closed.</p></li>' : `<li><p><b>${c.title}</b><br>${i ? `Can be opened first. It then begins ${c.begins}.` : 'Where it begins.'}</p><button data-case="${i + 1}">Open</button></li>`).join('')}</ol><p class="fine">${old ? 'Opening a case here starts over, and replaces your present game. If you still need that one, keep it first.' : 'What you do in one case is remembered in the next.'}</p>${Slots.html()}${Save.html(old)}`);
+      $('.cases').onclick = () => { const carry = old && Object.keys(old.flags).some(f => f.startsWith('end_')) && old.day !== 8, s = page(`<h2>Cases</h2><ol>${CASES.map((c, i) => c.part === 2 ? '' : c.bonus ? Book.drawer() ? `<li><p><b>${c.title}</b><br>One more file. It was in the bottom drawer.</p><button data-case="${i + 1}">Open</button></li>` : '<li><p><b>?</b><br>There is one more file, in the bottom drawer. It opens when the seventh one is closed.</p></li>' : `<li><p><b>${c.title}</b><br>${i ? `Can be opened first. It then begins ${c.begins}.` : 'Where it begins.'}</p><button data-case="${i + 1}">Open</button></li>`).join('')}</ol><h2 class="parttwo">Part Two</h2><p class="fine">Everybody has gone home. It is in the book.</p>${Book.second() || carry ? `<ol>${CASES.map((c, i) => c.part !== 2 ? '' : `<li><p><b>${c.title}</b><br>${i === PART2 - 1 ? carry ? 'It goes on where your game has ended.' : 'The gate falls shut.' : 'Can be opened first.'}</p><button data-case="${i + 1}">Open</button></li>`).join('')}</ol>` : `<ol><li><p><b>?</b><br>It opens when the seventh case is closed. It gives away how that one ends.</p><button class="unlock">Open it anyway</button></li></ol>`}<p class="fine">${old ? 'Opening a case here starts over, and replaces your present game. If you still need that one, keep it first.' : 'What you do in one case is remembered in the next.'}</p>${Slots.html()}${Save.html(old)}`);
         const play = s.onclick; s.onclick = e => { if (!Slots.click(e, s)) play(e); }; Slots.onplay = r;
-        Save.bind(s, old, r); $$('[data-case]', s).forEach(b => b.onclick = async () => { Sound.click(); const n = +b.dataset.case; if (await Title.warn(n)) r(n); }); };
+        Save.bind(s, old, r); $$('[data-case]', s).forEach(b => b.onclick = async () => { Sound.click(); const n = +b.dataset.case; if (CASES[n - 1].walk || await Title.warn(n)) r(n === PART2 && carry ? { ...fresh(), name: old.name, day: n, scene: 'morning', flags: old.day >= PART2 ? { ...FROM(old) } : { ...old.flags } } : n); });
+        const u = $('.unlock', s); if (u) u.onclick = e => { e.stopPropagation(); Sound.click(); Settings.told.part2 = 1; Settings.put(); s.remove(); $('.cases').click(); }; };
     });
     Slots.onplay = null; if (!Settings.chosen) await Settings.ask();
     await Stage.black(true);
@@ -33,17 +34,21 @@ const Title = {
     return 'morning';
   },
 };
+/* only what has happened in Part One, for somebody who begins Part Two again */
+const FROM = old => Object.fromEntries(Object.keys(old.flags).filter(f => !/^(p2_|n_|went_|night|round|trace|gut|seen_n_|(guilty|notguilty|pending|week|agreed_)(9|1\d)$)/.test(f) && !Object.keys(CASES[CASES.length - 1].endings).includes(f)).map(f => [f, 1]));
 /* a few words before a file that isn't for everybody. Nobody has to open it */
 Title.warn = n => { const c = CASES[n - 1]; if (!c.warning) return true; return new Promise(r => { const s = el('div', 'sheet', `<div class="rulebook warn"><h2>${c.title}</h2>${c.warning.map((x, i) => `<p>${i ? x : `<b>${x}</b>`}</p>`).join('')}<div class="row"><button class="go">Open the file</button><button class="no">Leave it closed</button></div></div>`), end = v => { Sound.click(); s.remove(); r(v); }; $('#world').append(s); Sound.paper(); $('.go', s).onclick = e => { e.stopPropagation(); end(true); }; $('.no', s).onclick = e => { e.stopPropagation(); end(false); }; $('.no', s).focus({ preventScroll: true }); }); };
+const partOf = g => CASES[g.day - 1]?.walk && g.scene === 'desk' ? 'the search' : CASES[g.day - 1]?.walk && g.scene === 'week' ? 'the evening' : PARTS[g.scene] || '';
 const PARTS = { morning: 'the morning', desk: 'the desk', trial: 'the trial', recon: 'putting it in order', verdict: 'the stamp', evening: 'the evening', report: 'the report', week: 'the days between', end: 'the end of the day' };
 
 const Morning = {
   async run() {
+    if (Case().walk && Case().warning) { Stage.clear(); Scenery.set('verdict'); await Stage.black(false); const ok = await Title.warn(G.day); await Stage.black(true); if (!ok) return 'title'; }
     /* a day that is opened again begins as it did the first time */
     if (!G.dawn || G.dawn.day !== G.day) G.dawn = { day: G.day, flags: { ...G.flags } };
     Object.assign(G, today(), { flags: { ...G.dawn.flags } });
     const c = Case(), m = c.morning, w = $('#world'); Stage.clear(); Scenery.set('none'); w.className = 'morning evening';
-    G.bonus = Level().checks; G.checks = checksToday() + (Bond.test('mizuki+') ? 1 : 0);
+    G.bonus = Level().checks; G.checks = checksToday() + (c.part !== 2 && Bond.test('mizuki+') ? 1 : 0);
     if (m.calendar) { Sound.hush(.5); await Evening.days(m.calendar.from, m.calendar.days, m.calendar.label); }
     if (m.prologue && m.prologue.steps && !G.name && !c.register) { w.innerHTML = ''; Scenery.set('office'); await Stage.black(false); await this.sign(); }
     Talk.long = true; if (m.prologue) await this[m.prologue.kind](m.prologue.words, m.prologue.steps);
@@ -51,7 +56,7 @@ const Morning = {
     Talk.onspeak = (who, face) => Evening.person(who, face);
     await Stage.black(false); await Talk.run(m.before); Talk.long = Talk.leap = false;
     if (c.register || !G.name) await this.sign();
-    await Talk.run(Week.greeting());
+    if (c.part !== 2) await Talk.run(Week.greeting());
     await Talk.run(m.after);
     for (const x of c.gifts || []) if (when(x.when)) { $$('.visitor').forEach(v => v.remove()); await Talk.run(x.talk); known(x.note); }
     Talk.onspeak = null; await Stage.black(true);
@@ -97,7 +102,7 @@ const Morning = {
   },
 };
 
-const ORDER = { title: ['morning', () => Title.run()], morning: ['desk', () => Morning.run()], desk: ['trial', async () => { await Desk.run(); await Stage.black(true); }],
+const ORDER = { title: ['morning', () => Title.run()], morning: ['desk', () => Morning.run()], desk: ['trial', async () => { await (Case().walk ? Walk.run() : Desk.run()); await Stage.black(true); }],
   trial: ['recon', () => Trial.run()], recon: ['verdict', () => Games.recon()], verdict: ['evening', () => Verdict.run()], evening: ['report', () => Evening.run()], report: ['end', () => Report.run()], end: ['title', () => End.run()], week: ['morning', () => Week.run()] };
 
 async function play(from) {
@@ -113,13 +118,14 @@ function start(saved) {
   if (window.__missing) return;                         // a part of the game didn't arrive. index.html says so, and has a button
   if (saved && saved.g && ORDER[saved.g.scene]) G = Object.assign(fresh(), saved.g);
   if (window.__jump) Object.assign(G, window.__jump);
-  Settings.load(); Read.load(); Book.load(); Stage.fit(); addEventListener('resize', () => Stage.fit()); $('#gear').onclick = () => Settings.open(); $('#said').onclick = () => Log.open(); $('#skip').onclick = () => Talk.hurry();
+  Settings.load(); Tie.load(); Read.load(); Book.load(); Stage.fit(); addEventListener('resize', () => Stage.fit()); $('#gear').onclick = () => Settings.open(); $('#said').onclick = () => Log.open(); $('#skip').onclick = () => Talk.hurry();
   $('#mute').onclick = () => { const on = Sound.toggle(); $('#mute').classList.toggle('off', !on); $('#mute').setAttribute('aria-pressed', !on); $('#mute').title = on ? 'Sound on' : 'Sound off'; };
   /* have every face the cases ask for ready */
-  const text = JSON.stringify([CASES, MEETS]), want = new Set(['hinata-smile', 'hinata-laugh']);
+  const text = JSON.stringify([CASES, MEETS, NIGHTS], (k, v) => k === 'busy' || k === 'mute' ? undefined : v), want = new Set(['hinata-smile', 'hinata-laugh']);
   const need = (who, face) => { if (!CAST[who]?.face) return; want.add(`${CAST[who].as || who}-${face || CAST[who].face}`); if (CAST[who].clean) want.add(`${CAST[who].as || who}-${face || CAST[who].face}clean`); };
   for (const [, who, face] of text.matchAll(/\["(\w+)","(?:[^"\\]|\\.)*","(\w+)"/g)) need(who, face);
-  CASES.forEach(c => { [...c.recon.cards, ...c.recon.wrong].forEach(x => need(x.who, x.face)); const deep = l => { if (l) { need(l.who, l.face); deep(l.adds); } }; c.debate.lines.forEach(deep); (c.debate.scrum?.rounds || []).forEach(r => { need('hinata', r.face); need(r.by.who, r.by.face); }); c.witnesses.forEach(w => (w.finale?.lines || []).forEach(l => need(w.finale.who || w.id, l[1]))); });
+  CASES.forEach(c => { [...c.recon.cards, ...c.recon.wrong].forEach(x => need(x.who, x.face)); const deep = l => { if (l) { need(l.who, l.face); deep(l.adds); } }; c.debate.lines.forEach(deep); (c.debate.scrum?.rounds || []).forEach(r => { need('hinata', r.face); need(r.by.who, r.by.face); }); c.witnesses.forEach(w => [].concat(w.finale || []).forEach(f => { (f.lines || []).forEach(l => need(f.who || w.id, l[1])); (f.rounds || []).forEach(r => need(r.who || w.id, r.face)); })); });
+  CASES.forEach(c => Object.values(c.walk?.rooms || {}).forEach(r => Object.entries(r.people || {}).forEach(([k, p]) => need(k, p.face)))); WRONG2.forEach(l => need(l[0], l[2]));
   window.__keep = [...want].map(f => { const i = new Image(); i.src = pic(`cast/${f}.webp`); return i; });
 
   $('#opening')?.remove(); window.__open = true; play(G.scene);
