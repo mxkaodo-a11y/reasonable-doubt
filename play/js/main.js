@@ -22,9 +22,9 @@ const Title = {
     const go = await new Promise(r => {
       $('.start').onclick = () => { Sound.click(); r(old || 1); };
       Teach.start = () => { Settings.told.teach = 1; Settings.put(); r(1); };
-      $('.cases').onclick = () => { const s = page(`<h2>Cases</h2><ol>${CASES.map((c, i) => `<li><p><b>${c.title}</b><br>${i ? `Can be opened first. It then begins ${c.begins}.` : 'Where it begins.'}</p><button data-case="${i + 1}">Open</button></li>`).join('')}</ol><p class="fine">${old ? 'Opening a case here starts over, and replaces your present game. If you still need that one, keep it first.' : 'What you do in one case is remembered in the next.'}</p>${Slots.html()}${Save.html(old)}`);
+      $('.cases').onclick = () => { const s = page(`<h2>Cases</h2><ol>${CASES.map((c, i) => c.bonus ? Book.drawer() ? `<li><p><b>${c.title}</b><br>One more file. It was in the bottom drawer.</p><button data-case="${i + 1}">Open</button></li>` : '<li><p><b>?</b><br>There is one more file, in the bottom drawer. It opens when the seventh one is closed.</p></li>' : `<li><p><b>${c.title}</b><br>${i ? `Can be opened first. It then begins ${c.begins}.` : 'Where it begins.'}</p><button data-case="${i + 1}">Open</button></li>`).join('')}</ol><p class="fine">${old ? 'Opening a case here starts over, and replaces your present game. If you still need that one, keep it first.' : 'What you do in one case is remembered in the next.'}</p>${Slots.html()}${Save.html(old)}`);
         const play = s.onclick; s.onclick = e => { if (!Slots.click(e, s)) play(e); }; Slots.onplay = r;
-        Save.bind(s, old, r); $$('[data-case]', s).forEach(b => b.onclick = () => { Sound.click(); r(+b.dataset.case); }); };
+        Save.bind(s, old, r); $$('[data-case]', s).forEach(b => b.onclick = async () => { Sound.click(); const n = +b.dataset.case; if (await Title.warn(n)) r(n); }); };
     });
     Slots.onplay = null; if (!Settings.chosen) await Settings.ask();
     await Stage.black(true);
@@ -33,6 +33,8 @@ const Title = {
     return 'morning';
   },
 };
+/* a few words before a file that isn't for everybody. Nobody has to open it */
+Title.warn = n => { const c = CASES[n - 1]; if (!c.warning) return true; return new Promise(r => { const s = el('div', 'sheet', `<div class="rulebook warn"><h2>${c.title}</h2>${c.warning.map((x, i) => `<p>${i ? x : `<b>${x}</b>`}</p>`).join('')}<div class="row"><button class="go">Open the file</button><button class="no">Leave it closed</button></div></div>`), end = v => { Sound.click(); s.remove(); r(v); }; $('#world').append(s); Sound.paper(); $('.go', s).onclick = e => { e.stopPropagation(); end(true); }; $('.no', s).onclick = e => { e.stopPropagation(); end(false); }; $('.no', s).focus({ preventScroll: true }); }); };
 const PARTS = { morning: 'the morning', desk: 'the desk', trial: 'the trial', recon: 'putting it in order', verdict: 'the stamp', evening: 'the evening', report: 'the report', week: 'the days between', end: 'the end of the day' };
 
 const Morning = {

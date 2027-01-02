@@ -402,6 +402,25 @@ const Places = {
     for (const k of [.89, .95]) { box(g, 0, h * k, w * .62, 2 * s, 40); } box(g, w * .62, h * .85, 4 * s, h * .13, 26); box(g, w * .62 - 5 * s, h * .87, 14 * s, 5 * s, 60);
     for (let i = 0; i < 14; i++) box(g, seed(i + 60) * w, h * .345 + ((t * 24 + seed(i) * 90) % (y - h * .345)), 1, 3 * s, 220);
   },
+  /* the wedding: the ballroom, the second floor, and the terrace */
+  ballroom(g, w, h, t) {
+    const s = h / 200, y = h * .74, m = Math.min(w, h * 1.7), x0 = w / 2 - m / 2; box(g, 0, 0, w, h, ramp(g, 0, 0, 0, h, 46, 88)); for (let x = 0; x < w; x += 44 * s) { box(g, x, h * .12, 3 * s, y - h * .12, 62); box(g, x + 8 * s, h * .2, 28 * s, y - h * .28, 58); }
+    for (let i = 0; i < 9; i++) { const a = x0 + i * m / 8, b = a + m / 8; g.strokeStyle = grey(30); g.lineWidth = 2 * s; g.beginPath(); g.moveTo(a, h * .1); g.quadraticCurveTo((a + b) / 2, h * .2, b, h * .1); g.stroke(); for (let k = 1; k < 4; k++) { const u = k / 4; poly(g, [[a + (b - a) * u - 4 * s, h * (.1 + .1 * 2 * u * (1 - u) )], [a + (b - a) * u + 4 * s, h * (.1 + .1 * 2 * u * (1 - u))], [a + (b - a) * u, h * (.14 + .1 * 2 * u * (1 - u))]], k % 2 ? 220 : 150); } }
+    const cx = w / 2; box(g, cx - 1, 0, 2, h * .2, 20); for (let i = -3; i <= 3; i++) { box(g, cx + i * 11 * s, h * (.24 - Math.abs(i) * .008), 3 * s, 9 * s, 240); glow(g, cx + i * 11 * s, h * .23, 22 * s, 240, .25 + .05 * Math.sin(t * 5 + i)); } box(g, cx - 36 * s, h * .28, 75 * s, 3 * s, 120); glow(g, cx, h * .26, h * .6, 230, .3);
+    box(g, 0, y, w, h, ramp(g, 0, y, 0, h, 128, 52)); box(g, 0, y, w, 2, 180); for (let i = 0; i < 46; i++) box(g, seed(i + 9) * w, y + 6 + seed(i + 40) * h * .2, 2, 1, seed(i) > .5 ? 230 : 40);
+    const tx = x0 + m * .74; box(g, tx - 44 * s, y - 20 * s, 88 * s, 26 * s, 214); box(g, tx - 47 * s, y - 22 * s, 94 * s, 4 * s, 244); for (let i = 0; i < 4; i++) { const r = (26 - i * 6) * s; box(g, tx - r, y - (34 + i * 12) * s, r * 2, 11 * s, 240 - i * 4); box(g, tx - r, y - (24 + i * 12) * s, r * 2, 1, 120); } box(g, tx - 3 * s, y - 80 * s, 2 * s, 8 * s, 20); box(g, tx + 1 * s, y - 80 * s, 2 * s, 8 * s, 200);
+  },
+  hotel(g, w, h, t) {
+    const s = h / 200, y = h * .8, dw = h * .3, gap = h * .26, cx = w / 2; box(g, 0, 0, w, h, ramp(g, 0, 0, 0, h, 58, 40)); for (let x = 0; x < w; x += 15 * s) box(g, x, 0, 7 * s, y, 50); box(g, 0, h * .58, w, y, 30); box(g, 0, h * .58, w, 2 * s, 110);
+    [-1, 1].forEach((k, i) => { const x = cx + k * (dw / 2 + gap / 2) - dw / 2; box(g, x - 6 * s, h * .16 - 6 * s, dw + 12 * s, y - h * .16 + 6 * s, 96); box(g, x, h * .16, dw, y - h * .16, i ? 34 : 24); for (const q of [.06, .52]) box(g, x + dw * .14, h * .16 + (y - h * .16) * q, dw * .72, (y - h * .16) * .38, i ? 46 : 34); box(g, x + dw * (i ? .1 : .84), h * .5, 4 * s, 4 * s, 220); box(g, x + dw / 2 - 11 * s, h * .2, 22 * s, 14 * s, 210); g.fillStyle = grey(20); g.font = `${11 * s | 0}px Dela`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i ? '12' : '11', x + dw / 2, h * .2 + 7.5 * s); if (!i) { box(g, x, y - 2 * s, dw, 2 * s, 245); glow(g, x + dw / 2, y, dw * .7, 220, .4); } });
+    box(g, cx - 7 * s, h * .3, 14 * s, 5 * s, 130); poly(g, [[cx - 10 * s, h * .3], [cx + 10 * s, h * .3], [cx + 6 * s, h * .23], [cx - 6 * s, h * .23]], 236); glow(g, cx, h * .28, h * .42, 230, .5);
+    box(g, 0, y, w, h, ramp(g, 0, y, 0, h, 86, 36)); box(g, 0, y, w, 2, 150); box(g, 0, h * .87, w, h * .09, 52); box(g, 0, h * .87, w, 2, 150); box(g, 0, h * .955, w, 2, 150);
+  },
+  terrace(g, w, h, t) {
+    const s = h / 200, y = h * .78; city(g, 0, 0, w, y, t, 52);
+    for (let i = 0; i < 5; i++) { const n = Math.floor(t * .55 + i * .37), k = (t * .55 + i * .37) % 1, x = w * (.1 + .8 * seed(n * 3 + i * 11)), cy = h * (.12 + .3 * seed(n * 7 + i)), r = h * (.05 + .2 * Math.min(1, k * 2.4)), v = 255 * Math.max(0, 1 - k * 1.05); if (v < 20) continue; glow(g, x, cy, r * 1.3, v, .4); for (let a = 0; a < 18; a++) { const q = a / 18 * 6.283; for (const f of [.55, .8, 1]) box(g, x + Math.cos(q) * r * f, cy + Math.sin(q) * r * f + k * k * 12 * s * f, 2, 2, v); } }
+    box(g, 0, y, w, h, ramp(g, 0, y, 0, h, 90, 34)); box(g, 0, y - 26 * s, w, 4 * s, 170); for (let x = 4 * s; x < w; x += 13 * s) { box(g, x, y - 22 * s, 4 * s, 22 * s, 120); } box(g, 0, y, w, 2, 170);
+  },
   none() {},
 };
 function shop(g, w, h, t, shut) {

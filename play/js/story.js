@@ -12,7 +12,7 @@
    {curly brackets} in a testimony mark the part the player can grab.
    {name} in talk is the name the player signed with. */
 
-/* He: Hinata, Akihito, Kei, Takahashi, Orr, Captain Saal, Haas, Toma. She: Fumi, Mizuki, Sayaka, Syuri, Ada, Ida, Chiyo, Nozomi, the gatekeeper. */
+/* He: Hinata, Akihito, Kei, Takahashi, Orr, Captain Saal, Haas, Toma, Silas. She: Vera, Agnes, Fumi, Mizuki, Sayaka, Syuri, Ada, Ida, Chiyo, Nozomi, the gatekeeper. */
 const CAST = {
   me:     { name: 'Examiner', role: 'Before that, junior clerk', voice: 0 },
   hinata:  { name: 'Hinata', role: 'Prosecutor', voice: 196, face: 'smile', seat: 'pros' },
@@ -45,6 +45,12 @@ const CAST = {
   fumi:   { name: 'Fumi', role: 'Librarian', voice: 277, face: 'calm', seat: 'witness' },
   fumiaway: { name: 'Fumi', role: 'From the gallery', voice: 277 },
   porter: { name: 'A voice on the stairs', voice: 120 },
+  /* the wedding: js/case8.js */
+  vera:   { name: 'Vera Brandt', role: 'Nursing sister, until yesterday', voice: 277, face: 'calm', seat: 'witness' },
+  bride:  { name: 'Vera Brandt', role: 'The accused', voice: 277, face: 'calm', seat: 'dock', as: 'vera' },
+  agnes:  { name: 'Agnes Brandt', role: 'The mother of the groom', voice: 247, face: 'calm', seat: 'witness' },
+  mother: { name: 'Agnes Brandt', role: 'From the gallery', voice: 247 },
+  silas:  { name: 'Silas', role: 'Piano tuner', voice: 139, face: 'calm', seat: 'witness' },
   syuriaway: { name: 'Syuri', role: 'From the gallery', voice: 247 },
 };
 

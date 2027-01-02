@@ -126,6 +126,8 @@ const End = {
   async run() {
     Stage.clear(); Scenery.set('title'); Sound.play('rain'); const w = $('#world'), more = CASES[G.day], spent = G.flags['week' + G.day], s = G.held % 60, m = G.held / 60 | 0, many = (n, t) => `${n} ${t}${n === 1 ? '' : 's'}`; w.className = 'fin';
     if (Case().last) return this.last(w, m, s, many);
+    /* a file that isn't part of anything goes back into its drawer */
+    if (Case().bonus) { w.innerHTML = `<h2>The drawer is closed</h2><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p><p>There is nothing else in it.</p><div><button class="again">Open this file again</button><button class="home">Leave the building</button></div>`; const go = await this.pick(); return go === 'home' ? 'title' : 'morning'; }
     w.innerHTML = `<h2>End of the ${Case().day} day</h2><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p>
       ${spent && !more ? '<p>The next file is still being typed.</p>' : ''}<div>${!spent ? '<button class="next">Go on to the days between</button>' : more ? '<button class="next">Go on to the next day</button>' : ''}<button class="again">Open this file again</button><button class="home">Leave the building</button></div>`;
     const go = await this.pick();
@@ -139,6 +141,7 @@ const End = {
   async last(w, m, s, many) {
     const all = Case().endings, k = Object.keys(all).find(f => G.flags[f]) || 'end_goat', seen = Object.keys(all).filter(f => Book.has.has(f)).length; w.classList.add('last-page');
     w.innerHTML = `<small>Reasonable Doubt</small><h2>${all[k].t}</h2><p>${all[k].x}</p><p>You held the stamp for ${m ? many(m, 'minute') + ' and ' : ''}${many(s, 'second')}.</p><p class="ways">There are four ways out of this building. ${seen >= 4 ? 'You have found all of them.' : `You have found ${COUNT[seen]}.`}</p>
+      <p class="drawer"><b>There is one more file, in the bottom drawer.</b> It is under "Cases and saves", on the first page.</p>
       <p class="by">The city of Varn and its story by Mikado. The portraits were made with the Picrew image maker <span lang="ja">たょ錬成</span> by <span lang="ja">そんたょ</span>.</p><div><button class="again">Open this file again</button><button class="home">Leave the building</button></div>`;
     const go = await this.pick(); return go === 'home' ? 'title' : 'morning';
   },

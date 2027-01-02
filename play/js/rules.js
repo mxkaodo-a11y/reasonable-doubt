@@ -2,6 +2,7 @@
      noise   the gallery shouts over everybody             fog    one only sees what the lamp is pointing at
      pair    two people talk at once                       chain  nobody did anything: who told them to?
      name    somebody's name has been struck out           fire   the lines burn while one is reading them
+     rockets the lamps are out, and one reads by the light of the fireworks
      scrum   everybody against the Prosecutor. That one is a game (js/games.js), and the debate goes on behind it
    A rule never decides who is right. Objecting and agreeing work like they always do, and nobody can get stuck in one.
      name, t, x        on the banner, and what is said about it the first time
@@ -72,6 +73,20 @@ const RULES = {
     tick(c) {
       const end = by(.62, .96, 1.04), from = by(.42, .3, .2), k = c.held() ? 0 : Math.max(0, (c.done() - from) / (.94 - from)) * end, v = Math.round(k * 50) / 50; if (v === c.at) return;
       if (c.at <= 0 && v > 0) Sound.hiss({ len: 1.4, vol: .05, f: 900, f2: 3200 }); c.at = v; c.n.style.setProperty('--b', v * 100 + '%'); c.n.classList.toggle('lit', v > 0);
+    },
+  },
+  rockets: {
+    name: 'By the light of the rockets', t: 'The lamps are out', x: ['It is dark in the courtroom, and there are fireworks in the yard. You can only read what somebody says while a rocket is burning.', 'A line that you hold on to stays in the light.'],
+    begin() { this.n = 0; },
+    start(c) { c.sky = el('div', 'rockets'); c.ui.prepend(c.sky); c.ui.classList.add('night'); c.next = performance.now() + 250 / FAST; c.lit = 0; },
+    /* a soft light and no white flash. For people who want things to keep still it only gets a little darker, and nothing flies */
+    tick(c, now) {
+      const low = calm() ? .62 : by(.34, .16, .07), long = by(2300, 1800, 1300) / FAST;
+      if (now > c.next && !c.held()) {
+        c.next = now + (long + by(250, 600, 950) / FAST); c.lit = now; const k = this.n++; if (!c.quiet || now - c.quiet > 900) { Sound.hiss({ len: .5, vol: .1, type: 'lowpass', f: 420, f2: 90 }); c.quiet = now; }
+        if (!calm()) { const r = el('i'); r.style.cssText = `left:${12 + 76 * seed(k * 3 + 1)}%;top:${4 + 30 * seed(k * 5 + 2)}%;--d:${long}ms`; c.sky.append(r); setTimeout(() => r.remove(), long); }
+      }
+      const age = (now - c.lit) / long, v = c.held() ? 1 : Math.max(low, 1 - Math.max(0, age - .45) / .55); c.ui.style.setProperty('--lit', v.toFixed(2));
     },
   },
   scrum: { name: 'All of them', t: 'All of them', x: ['The Prosecutor is alone today, and you aren\'t. He says why everything has to stay as it is, and somebody in this room has an answer. Choose who.'] },

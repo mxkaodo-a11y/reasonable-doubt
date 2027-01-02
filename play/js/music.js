@@ -24,6 +24,9 @@ const SCORE = {
   /* forty stamps before it begins again, and a key that sticks */
   6: { root: 61.7, tempo: 100, bars: [[0, 'm'], [-4, 'M'], [5, 'm'], [-5, 'M']], bass: '0 . 0 . 0 . 0 . 0 . 0 . 0 . 7 .', kick: [0, 4, 8, 12], snare: [7], keys: [0, 2, 4, 7, 8, 10, 12, 15],
     tune: '0 0 . 0 3 . 0 . 7 7 . 3 0 . 3 . 8 8 . 8 7 . 8 . 3 3 . 7 8 . 7 . 5 5 . 5 8 . 5 . 12 12 . 8 5 . 8 . 7 7 . 7 11 . 7 . 14 14 . 11 7 . 6 .' },
+  /* a waltz that somebody has stopped in the middle */
+  8: { root: 65.4, tempo: 78, bars: [[0, 'm'], [5, 'm'], [-4, 'M'], [-5, 'M']], bass: '0 . . 7 . . 7 . 0 . . 7 . . . .', kick: [0, 8], snare: [], keys: [0, 3, 6, 8, 11, 14], box: true,
+    tune: '12 . . 15 . . 19 . . . . . 15 . . . 17 . . 20 . . 17 . . . . . 12 . . . 8 . . 12 . . 15 . . . . . 12 . . . 11 . . 14 . . 7 . . . . . . . . .' },
   /* the hum, at last with everybody else in it */
   7: { root: 65.4, tempo: 80, bars: [[0, 'M'], [-3, 'm'], [5, 'M'], [-5, 'M']], bass: '0 . . 0 . . 7 . 0 . . 12 . . 7 .', kick: [0, 6, 8], snare: [4, 12], keys: [0, 2, 4, 7, 8, 10, 12, 14], box: true,
     tune: '7 . . . 16 . . . 14 . . . 12 . . . 9 . . . 12 . . . 11 . . . 7 . . . 12 . . . 17 . . . 16 . . . 12 . . . 11 . . . 14 . . . 7 . . . . . . .' },
