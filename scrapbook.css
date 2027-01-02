@@ -25,7 +25,7 @@ html.held { overflow: hidden; }
 .turners { display: flex; justify-content: center; align-items: center; gap: 20px; padding: 24px 0 8px; } .turners p { margin: 0; min-width: 190px; text-align: center; font: 22px/1 Pix, monospace; color: var(--paper); } .turners button, .top button { background: var(--light); color: var(--ink); border: 0; width: 52px; height: 48px; display: grid; place-items: center; padding: 0; transition: transform .12s var(--out); } .turners svg, .top svg { width: 26px; height: 26px; } .turners button:active, .top button:active { transform: scale(.94); } .turners button:disabled { opacity: .28; cursor: default; }
 
 /* on a phone: the same book, seen from closer by */
-.narrow .table { grid-template-columns: 100%; padding: 66px 0 0; overflow-x: clip; perspective: 1500px; } .narrow .book { --w: min(100vw - 26px, (100svh - 156px) * .76); width: calc(var(--w) * 2); min-width: 0; touch-action: pan-y; } .narrow .turners { padding-top: 18px; }
+.narrow .table { grid-template-columns: 100%; padding: 104px 0 0; overflow-x: clip; perspective: 1500px; } .narrow .book { --w: min(100vw - 26px, (100svh - 194px) * .76); width: calc(var(--w) * 2); min-width: 0; touch-action: pan-y; } .narrow .turners { padding-top: 18px; }
 
 /* ---------- one person ---------- */
 dialog { width: min(1240px, calc(100vw - 32px)); max-width: none; max-height: calc(100svh - 32px); border: 0; padding: 0; background: #2b272a; color: var(--light); overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 90px #000; } dialog::backdrop { background: rgba(8, 7, 8, .8); }

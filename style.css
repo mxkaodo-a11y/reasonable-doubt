@@ -29,3 +29,4 @@ a { color: inherit; } :focus-visible { outline: 4px solid #7fb2dd; outline-offse
 
 footer { text-align: center; padding: 48px 20px 60px; font-size: 15.5px; color: #aaa083; } footer p { margin: 0 0 6px; } footer b { font: 22px Dela, sans-serif; font-weight: 400; color: var(--light); }
 @media (max-width: 560px) { .bar-top { font-size: clamp(11px, 3.25vw, 15px); gap: clamp(9px, 3.1vw, 16px); padding: 8px 12px 8px 14px; } .bar-top a { padding: 13px 0 11px; } #sound { width: 38px; height: 38px; } }
+@media (max-width: 760px) { .bar-top { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 8px; padding: 8px 14px 4px; font-size: 15px; } .bar-top .home { grid-column: 1 / 4; grid-row: 1; justify-self: start; } .bar-top #sound { grid-column: 4; grid-row: 1; justify-self: end; } .bar-top a:not(.home) { text-align: center; font-size: clamp(10.5px, 3.35vw, 17px); padding: 13px 0 9px; } }
