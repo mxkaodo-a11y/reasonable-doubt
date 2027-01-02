@@ -12,7 +12,7 @@ const quiet = $('#sound'), mark = () => { quiet.setAttribute('aria-pressed', Str
 quiet.onclick = () => { Say.on = !Say.on; keepIt.put('sound', Say.on ? 'on' : 'off'); if (!Say.on) Say.stop(); mark(); }; mark();
 
 /* ---------- which computer. Everything here moves for everybody, whatever the computer is set to ---------- */
-const FILES = 'https://github.com/mxkaodo-a11y/reasonable-doubt/releases/latest/download', VERSION = '1.2.1', ua = navigator.userAgent, url = (k, end = 'zip') => `${FILES}/Reasonable-Doubt-${VERSION}-${k}.${end}`;
+const FILES = 'https://github.com/mxkaodo-a11y/reasonable-doubt/releases/latest/download', VERSION = '1.3.0', ua = navigator.userAgent, url = (k, end = 'zip') => `${FILES}/Reasonable-Doubt-${VERSION}-${k}.${end}`;
 const chip = () => { try { const g = document.createElement('canvas').getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'), r = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); return /Intel|AMD|Radeon/.test(r) ? 'intel' : 'm'; } catch (e) { return 'm'; } };
 const DEVICE = /Android/.test(ua) ? 'android' : /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iphone' : /Windows/.test(ua) ? 'windows' : /Mac/.test(ua) ? 'mac' : 'browser';
 
