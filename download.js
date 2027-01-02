@@ -22,7 +22,7 @@ const WHERE = {
     ['Press play', 'It works in every browser that is up to date, and on a phone as well.', `<div class="mock files">${ICON}<span>That was all</span></div>`]] },
 };
 /* the game in the browser is always the newest one. The files to download may take a little longer */
-if (VERSION !== '1.3.0') $('.intro').insertAdjacentHTML('beforeend', `<p class="newer"><b>Part Two is already in the browser.</b> The files to download don't have it yet. They follow soon. <a href="play/">Play in the browser</a></p>`);
+if (VERSION !== '1.3.1') $('.intro').insertAdjacentHTML('beforeend', `<p class="newer"><b>Looking for Part Two?</b> It is in every version. In the files to download it is under "Cases and saves", all the way down. In the browser it has a button of its own. <a href="play/#part-two">Play Part Two in the browser</a></p>`);
 const QA = [
   ['Why does my computer warn me?', 'Windows, Mac and Android warn about every program from somebody they don\'t know. Being known costs money every year, and this is a free game. The warning appears once.'],
   ['Can I take my game from one device to another?', 'Yes. In the game, open "Cases and saves" and copy your code. On the other device, open "Cases and saves" and paste it there.'],
