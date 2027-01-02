@@ -49,7 +49,7 @@ const CAST = {
   vera:   { name: 'Vera Brandt', role: 'Nursing sister, until yesterday', voice: 277, face: 'calm', seat: 'witness' },
   bride:  { name: 'Vera Brandt', role: 'The accused', voice: 277, face: 'calm', seat: 'dock', as: 'vera' },
   agnes:  { name: 'Agnes Brandt', role: 'The mother of the groom', voice: 247, face: 'calm', seat: 'witness' },
-  mother: { name: 'Agnes Brandt', role: 'From the gallery', voice: 247 },
+  mother: { name: 'Agnes Brandt', role: 'From the gallery', voice: 247, as: 'agnes' },
   silas:  { name: 'Silas', role: 'Piano tuner', voice: 139, face: 'calm', seat: 'witness' },
   syuriaway: { name: 'Syuri', role: 'From the gallery', voice: 247 },
 };
